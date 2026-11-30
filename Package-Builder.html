@@ -39,6 +39,13 @@ h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.03em}.sp{flex:1}
 .sum th{background:var(--forest);color:#fff}
 .state{font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:999px;background:#E1F1E6;color:var(--ok)}.state.dirty{background:#FBEFD2;color:#8A6512}
 .btn.save-on{background:var(--sun);color:var(--ink)}
+.auto{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;cursor:pointer;user-select:none;padding:0 4px}
+.auto input{position:absolute;opacity:0;width:1px;height:1px}
+.auto .tg{width:38px;height:22px;border-radius:999px;background:rgba(19,36,29,.2);position:relative;transition:background .2s;flex:none}
+.auto .tg::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.auto input:checked+.tg{background:var(--ok)}.auto input:checked+.tg::after{transform:translateX(16px)}
+.auto input:focus-visible+.tg{outline:2px solid var(--sun);outline-offset:2px}
+.state.saving{background:#E4EDF6;color:#2F5E8C}
 .ov{position:fixed;inset:0;background:rgba(19,36,29,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
 .dlg{background:#fff;border-radius:22px;padding:24px;max-width:440px;width:100%;box-shadow:0 24px 60px rgba(19,36,29,.25)}
 .dlg h3{margin:0 0 8px;font-size:19px}.dlg p{margin:0 0 18px;color:var(--ink2);line-height:1.5}.dlg .row{display:flex;justify-content:flex-end;gap:8px}
@@ -54,10 +61,11 @@ h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.03em}.sp{flex:1}
 <button class="btn ghost" id="b-undo" onclick="undo()">↶ Undo</button>
 <button class="btn ghost" id="b-redo" onclick="redo()">↷ Redo</button>
 <button class="btn ghost" onclick="resetAll()">Reset</button>
+<label class="auto" title="Save every change automatically"><input type="checkbox" id="b-auto" onchange="setAuto(this.checked)"><span class="tg"></span>Auto-save</label>
 <button class="btn" id="b-save" onclick="saveNow()">Save</button>
 <button class="btn ghost" onclick="exportZip()">⬇ Export</button>
 <a class="btn gold" href="User-Flows-Packages.html" target="aurelia-flows" style="text-decoration:none">Open user flows →</a></header>
-<p class="hint">Drag a feature into another package, or to <b>Not included</b>. Or click a feature, then click a box. Click ✕ on a feature to remove it, or select it and press Delete. Click a package name to rename it. Click <b>Save</b> (or Ctrl+S) to keep your changes and update the user flows page. <b>Export</b> downloads a zip with both pages, including your changes and notes.</p>
+<p class="hint">Drag a feature into another package, or to <b>Not included</b>. Or click a feature, then click a box. Click ✕ on a feature to remove it, or select it and press Delete. Click a package name to rename it. With <b>Auto-save</b> on, every change is saved straight away and the user flows page updates. Turn it off to save with <b>Save</b> (or Ctrl+S). <b>Export</b> downloads a zip with both pages, including your changes and notes.</p>
 <div class="board" id="board"></div>
 <div class="sum" id="sum"></div>
 </div>
@@ -92,18 +100,23 @@ let HIST = [], FUT = [], SEL = null, DRAG = null;
 const core = x => JSON.stringify({ p: x.pkgs, c: x.cells });
 let SAVED_CORE = core(S);
 const dirty = () => core(S) !== SAVED_CORE;
-function save() { saveUI(); }
+const AKEY = 'bookmystay_autosave';
+let AUTO = localStorage.getItem(AKEY) !== '0', AT = null;
+function save() { saveUI(); if (AUTO && dirty()) { clearTimeout(AT); const st = document.getElementById('state'); if (st) { st.className = 'state saving'; st.textContent = 'Saving…'; } AT = setTimeout(() => saveNow(true), 600); } }
+function setAuto(on) { AUTO = on; localStorage.setItem(AKEY, on ? '1' : '0'); if (on && dirty()) saveNow(true); saveUI(); toast(on ? 'Auto-save is on' : 'Auto-save is off. Use Save to keep changes.'); }
 function saveUI() {
   const d = dirty(), b = document.getElementById('b-save'), st = document.getElementById('state'); if (!b) return;
+  const a = document.getElementById('b-auto'); if (a) a.checked = AUTO; b.style.display = AUTO ? 'none' : '';
   b.disabled = !d; b.textContent = d ? 'Save changes' : 'Saved'; b.classList.toggle('save-on', d);
-  st.className = 'state' + (d ? ' dirty' : ''); st.textContent = d ? 'Unsaved changes' : (S.savedAt ? 'Saved ' + new Date(S.savedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Original packages');
+  if (AUTO && d) return;
+  st.className = 'state' + (d ? ' dirty' : ''); st.textContent = d ? 'Unsaved changes' : (S.savedAt ? (AUTO ? 'Auto-saved ' : 'Saved ') + new Date(S.savedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Original packages');
 }
 function saveNow(quiet) {
   if (!dirty() && S.savedAt) { if (!quiet) toast('Nothing new to save'); return; }
   S.savedAt = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(S)); SAVED_CORE = core(S); saveUI();
   if (!quiet) toast('Saved. The user flows page is updated.');
 }
-window.addEventListener('beforeunload', e => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (!dirty()) return; if (AUTO) { clearTimeout(AT); saveNow(true); return; } e.preventDefault(); e.returnValue = ''; });
 function confirmBox(title, text, ok, onOk, danger) {
   const o = document.createElement('div'); o.className = 'ov';
   o.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${text}</p><div class="row"><button class="btn ghost" data-no>Cancel</button><button class="btn ${danger ? 'danger' : ''}" data-ok>${esc(ok)}</button></div></div>`;
@@ -168,7 +181,7 @@ function delPkg(i) { const to = i ? i - 1 : 1; confirmBox(`Remove ${S.pkgs[i]}?`
 function addFeature(r) { const n = prompt(`New feature for ${r}:`); if (!n || !n.trim()) return; snap(); S.cells[r][0].push({ id: 'c' + Date.now(), n: n.trim(), custom: true }); save(); render(); toast(`Added to ${S.pkgs[0]}`); }
 function undo() { if (!HIST.length) { toast('Nothing to undo'); return; } FUT.push(JSON.stringify(S)); S = JSON.parse(HIST.pop()); SEL = null; save(); render(); toast('Undone'); }
 function redo() { if (!FUT.length) { toast('Nothing to redo'); return; } HIST.push(JSON.stringify(S)); S = JSON.parse(FUT.pop()); SEL = null; save(); render(); toast('Redone'); }
-function resetAll() { confirmBox('Reset all packages?', 'Every feature goes back to the original 4 packages. Packages and features you added are removed. You can undo this until you save.', 'Reset', () => { snap(); const at = S.savedAt; S = fresh(); if (at) S.savedAt = at; save(); render(); toast('Reset. Click Save to keep it.'); }, true); }
+function resetAll() { confirmBox('Reset all packages?', 'Every feature goes back to the original 4 packages. Packages and features you added are removed. You can undo it straight after.', 'Reset', () => { snap(); const at = S.savedAt; S = fresh(); if (at) S.savedAt = at; save(); render(); toast('Reset. Click Save to keep it.'); }, true); }
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
 function makeZip(files) {
