@@ -56,8 +56,30 @@ header h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.03em}header .
 .nl-i .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}.nl-i b{font-size:14.5px}.nl-i p{margin:4px 0 0;white-space:pre-wrap;color:var(--ink)}
 .tag{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--ivory2);color:var(--ink2)}.tag.ok{background:#E1F1E6;color:#2C7A4B}.tag.change{background:#F8E3DF;color:#B9473E}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--forest);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}.toast.on{opacity:1}
+.chart{position:relative}.chart g.node{cursor:pointer;outline:none}
+.chart g.node>rect,.chart g.node>polygon{transition:stroke-width .15s,filter .15s}
+.chart g.node:hover>rect,.chart g.node:hover>polygon,.chart g.node:focus-visible>rect,.chart g.node:focus-visible>polygon{stroke-width:3;filter:drop-shadow(0 3px 6px rgba(19,36,29,.18))}
+.chart g.node.sel>rect,.chart g.node.sel>polygon{stroke:#E0A22E;stroke-width:3.5}
+.chart g.node.has-cm>rect,.chart g.node.has-cm>polygon{fill:#FFF6DC}
+.cm-b{pointer-events:none}
+.cm-pop{position:absolute;z-index:50;width:320px;background:#fff;border-radius:18px;box-shadow:0 12px 40px rgba(19,36,29,.22),0 0 0 1px rgba(19,36,29,.06);padding:12px;animation:in .2s var(--ease)}
+.cm-hd{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}.cm-hd b{font-size:13.5px;flex:1;line-height:1.35}.cm-hd b small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cm-x{border:0;background:var(--ivory2);width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1;color:var(--ink2);flex:none}
+.cm-th{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto;margin-bottom:8px}
+.cm-i{background:#FAF7F1;border-radius:12px;padding:8px 10px;border-left:3px solid var(--sun)}.cm-i.done{opacity:.6;border-left-color:#2C7A4B}
+.cm-i p{margin:3px 0 0;font-size:13.5px;white-space:pre-wrap;color:var(--ink)}
+.cm-m{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);font-weight:600}.cm-m .sp{flex:1}
+.cm-m button{border:0;background:none;font-family:inherit;font-size:11.5px;font-weight:800;color:var(--ink2);cursor:pointer;padding:2px 4px;border-radius:6px}.cm-m button:hover{background:var(--ivory2)}
+.cm-pop textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(19,36,29,.15);padding:9px 11px;font-family:inherit;font-size:13.5px;resize:vertical;background:#FFFDF8;color:var(--ink)}.cm-pop textarea:focus{outline:none;border-color:var(--sun)}
+.cm-act{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}.cm-act .btn{padding:7px 14px;font-size:13px}
+.cm-sec{margin-top:14px}.cm-sec h4{margin:0 0 8px;font-size:14px;font-weight:800;display:flex;gap:8px;align-items:center}
+.cm-row{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;cursor:pointer;border:1px solid rgba(19,36,29,.08);margin-bottom:6px}.cm-row:hover{background:#FAF7F1}.cm-row.done{opacity:.55}
+.cm-row .n{width:22px;height:22px;border-radius:50%;background:var(--sun);color:var(--ink);font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}.cm-row.done .n{background:#E1F1E6;color:#2C7A4B}
+.cm-row .tx{flex:1;font-size:13.5px}.cm-row .tx b{display:block;font-size:12px;color:var(--ink2)}.cm-row .tx span{white-space:pre-wrap}.cm-row time{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.cm-hint{font-size:12.5px;color:var(--muted)}
+.nl-c{display:flex;gap:8px;align-items:flex-start;margin-top:6px;padding:6px 8px;border-radius:10px;background:#FAF7F1;font-size:13px}.nl-c:hover{background:var(--ivory2)}.nl-c.done{opacity:.55}.nl-c .tag{flex:none;background:#FFF1CC;color:#8A5A00}.nl-c span{white-space:pre-wrap}
 @media(max-width:900px){.pp{grid-template-columns:1fr}.fnlist{position:static;max-height:none}.pkgs{grid-template-columns:1fr 1fr}}
-@media print{.pkgs,.fnlist,header .btn,.st,.nl-actions{display:none!important}.notes textarea{border:1px solid #ccc;min-height:0}.pp{display:block}.edge{animation:none;stroke-dashoffset:0}.node{animation:none;opacity:1}}
+@media print{.cm-pop,.pkgs,.fnlist,header .btn,.st,.nl-actions{display:none!important}.notes textarea{border:1px solid #ccc;min-height:0}.pp{display:block}.edge{animation:none;stroke-dashoffset:0}.node{animation:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.edge{animation:none;stroke-dashoffset:0}.node{animation:none;opacity:1}.fp{animation:none}}
 </style>
 </head>
@@ -87,12 +109,12 @@ let NOTES = {}; try { NOTES = JSON.parse(localStorage.getItem(NKEY)) || {}; } ca
 if (NOTES_EMBED) { let ch = false; Object.entries(NOTES_EMBED).forEach(([k, v]) => { if (!NOTES[k] || (NOTES[k].at || '') < (v.at || '')) { NOTES[k] = v; ch = true; } }); if (ch) localStorage.setItem(NKEY, JSON.stringify(NOTES)); }
 const fname = f => RENAMED[f.n] || f.n;
 function saveNotes() { localStorage.setItem(NKEY, JSON.stringify(NOTES)); }
-function dot(id) { const n = NOTES[id]; if (!n) return ''; const c = n.s === 'ok' ? 'd-ok' : n.s === 'change' ? 'd-change' : 'd-note'; return `<i class="dot ${c}" title="${STL[n.s || 'none']}${n.t ? ' · has a note' : ''}"></i>`; }
-function noteCount() { const v = Object.values(NOTES); return { all: v.length, change: v.filter(n => n.s === 'change').length }; }
-function notesBtn() { const c = noteCount(); document.getElementById('b-notes').textContent = c.all ? `Notes (${c.all}${c.change ? ' · ' + c.change + ' to change' : ''})` : 'Notes'; }
+function dot(id) { const n = NOTES[id]; if (!n) return ''; if (n.s === 'none' && !n.t && !(n.c || []).some(c => !c.done)) return ''; const c = n.s === 'ok' ? 'd-ok' : n.s === 'change' ? 'd-change' : 'd-note'; return `<i class="dot ${c}" title="${STL[n.s || 'none']}${n.t ? ' · has a note' : ''}"></i>`; }
+function noteCount() { const v = Object.values(NOTES); return { all: v.length, change: v.filter(n => n.s === 'change').length, cm: v.reduce((a, n) => a + (n.c || []).filter(c => !c.done).length, 0) }; }
+function notesBtn() { const c = noteCount(); document.getElementById('b-notes').textContent = c.all ? `Notes (${c.all}${c.cm ? ' · ' + c.cm + ' comment' + (c.cm === 1 ? '' : 's') : ''}${c.change ? ' · ' + c.change + ' to change' : ''})` : 'Notes'; }
 function setNote(id, patch) {
   const n = Object.assign({ t: '', s: 'none' }, NOTES[id], patch, { at: new Date().toISOString() });
-  if (!n.t.trim() && n.s === 'none') delete NOTES[id]; else NOTES[id] = n;
+  if (!n.t.trim() && n.s === 'none' && !(n.c && n.c.length)) delete NOTES[id]; else NOTES[id] = n;
   saveNotes(); notesBtn();
   const b = document.querySelector(`#fnlist button[data-id="${id}"]`); if (b) { const d = b.querySelector('.dot'); if (d) d.remove(); b.insertAdjacentHTML('beforeend', dot(id)); }
   const m = document.getElementById('nt-meta'); if (m) m.textContent = NOTES[id] ? 'Saved ' + new Date(NOTES[id].at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Nothing saved';
@@ -104,19 +126,19 @@ function notesHTML(id) {
   const n = NOTES[id] || { t: '', s: 'none' };
   return `<div class="notes"><div class="notes-h"><h3>Notes</h3><div class="st">${Object.entries(STL).map(([k, l]) => `<button class="s-${k} ${n.s === k ? 'on' : ''}" data-s="${k}" onclick="setNote('${id}',{s:'${k}'})">${l}</button>`).join('')}</div></div>
     <textarea id="nt" placeholder="Write what to change in this function…" oninput="noteInput('${id}',this.value)">${esc(n.t)}</textarea>
-    <div class="meta" id="nt-meta">${NOTES[id] ? 'Saved ' + new Date(n.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Notes are saved in this browser as you type.'}</div></div>`;
+    <div class="meta" id="nt-meta">${NOTES[id] ? 'Saved ' + new Date(n.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Notes are saved in this browser as you type.'}</div><div class="cm-sec" id="cm-list">${cmListHTML(id)}</div></div>`;
 }
 function where(id) { const p = find(id); if (!p) return { pkg: 'Removed', r: '', name: FLOWS[id] ? FLOWS[id].t : id }; return { pkg: p.i === nP() ? 'Not included' : S.pkgs[p.i], r: p.r, name: fname(p.f), i: p.i }; }
 function showNotes() {
   const ids = Object.keys(NOTES).sort((a, b) => { const x = where(a), y = where(b); return (x.i ?? 99) - (y.i ?? 99) || (NOTES[b].s === 'change') - (NOTES[a].s === 'change'); });
   document.querySelectorAll('#fnlist button').forEach(b => b.classList.remove('on'));
   document.getElementById('chart').innerHTML = `<section class="fp"><div class="notes-h"><h2 style="margin:0">All notes</h2><span class="tag">${ids.length} function${ids.length === 1 ? '' : 's'}</span><div class="sp"></div><span class="nl-actions" style="display:flex;gap:8px"><button class="btn ghost" onclick="copyNotes()">Copy as text</button><button class="btn ghost" onclick="exportNotes()">Download CSV</button>${ids.length ? '<button class="btn ghost" onclick="clearNotes()">Clear all</button>' : ''}</span></div>
-    <div class="nl" style="margin-top:14px">${ids.map(id => { const w = where(id), n = NOTES[id]; return `<div class="nl-i" onclick="openFn('${id}')"><div class="top"><b>${esc(w.name)}</b><span class="tag">${esc(w.pkg)}</span>${w.r ? `<span class="tag">${w.r}</span>` : ''}${n.s !== 'none' ? `<span class="tag ${n.s}">${STL[n.s]}</span>` : ''}<span class="sp"></span><span style="font-size:12px;color:var(--muted)">${new Date(n.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></div>${n.t ? `<p>${esc(n.t)}</p>` : ''}</div>`; }).join('') || '<div class="empty">No notes yet. Open a function and write in its Notes box.</div>'}</div></section>`;
+    <div class="nl" style="margin-top:14px">${ids.map(id => { const w = where(id), n = NOTES[id]; return `<div class="nl-i" onclick="openFn('${id}')"><div class="top"><b>${esc(w.name)}</b><span class="tag">${esc(w.pkg)}</span>${w.r ? `<span class="tag">${w.r}</span>` : ''}${n.s !== 'none' ? `<span class="tag ${n.s}">${STL[n.s]}</span>` : ''}<span class="sp"></span><span style="font-size:12px;color:var(--muted)">${new Date(n.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></div>${n.t ? `<p>${esc(n.t)}</p>` : ''}${(n.c || []).map(c => `<div class="nl-c ${c.done ? 'done' : ''}" onclick="event.stopPropagation();openFn('${id}');openCm('${id}',${c.n})"><span class="tag">${esc(c.l)}</span><span>${esc(c.t)}${c.done ? ' · Resolved' : ''}</span></div>`).join('')}</div>`; }).join('') || '<div class="empty">No notes yet. Open a function, click a shape to comment on it, or write in its Notes box.</div>'}</div></section>`;
 }
 function openFn(id) { const p = find(id); if (!p) return; VIEW.p = p.i; VIEW.id = id; render(true); window.scrollTo(0, 0); }
-function notesRows() { return Object.keys(NOTES).map(id => { const w = where(id), n = NOTES[id]; return [w.pkg, w.r, w.name, STL[n.s], n.t, new Date(n.at).toLocaleString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })]; }); }
-function exportNotes() { const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`; const rows = [['Package', 'User type', 'Function', 'Status', 'Note', 'Updated']].concat(notesRows()); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = 'aurelia-cove-flow-notes.csv'; a.click(); toast('Notes downloaded'); }
-function copyNotes() { const t = notesRows().map(r => `${r[2]} (${r[0]}${r[1] ? ', ' + r[1] : ''}) — ${r[3]}${r[4] ? '\n  ' + r[4].replace(/\n/g, '\n  ') : ''}`).join('\n\n'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Notes copied'), () => { const w = document.createElement('textarea'); w.value = t; document.body.appendChild(w); w.select(); document.execCommand('copy'); w.remove(); toast('Notes copied'); }); }
+function notesRows() { const d = at => new Date(at).toLocaleString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }); const out = []; Object.keys(NOTES).forEach(id => { const w = where(id), n = NOTES[id]; if (n.t || n.s !== 'none') out.push([w.pkg, w.r, w.name, '', STL[n.s], n.t, d(n.at)]); (n.c || []).forEach(c => out.push([w.pkg, w.r, w.name, c.l, c.done ? 'Resolved' : 'Comment', c.t, d(c.at)])); }); return out; }
+function exportNotes() { const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`; const rows = [['Package', 'User type', 'Function', 'Shape', 'Status', 'Note', 'Updated']].concat(notesRows()); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = 'bookmystay-flow-notes.csv'; a.click(); toast('Notes downloaded'); }
+function copyNotes() { const t = notesRows().map(r => `${r[2]} (${r[0]}${r[1] ? ', ' + r[1] : ''})${r[3] ? ' › ' + r[3] : ''} — ${r[4]}${r[5] ? '\n  ' + r[5].replace(/\n/g, '\n  ') : ''}`).join('\n\n'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Notes copied'), () => { const w = document.createElement('textarea'); w.value = t; document.body.appendChild(w); w.select(); document.execCommand('copy'); w.remove(); toast('Notes copied'); }); }
 function clearNotes() { if (!confirm('Delete every note and status? This cannot be undone.')) return; NOTES = {}; saveNotes(); notesBtn(); render(true); showNotes(); }
 function load() {
   let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
@@ -148,10 +170,75 @@ function show(id, quiet) {
   el.innerHTML = `<section class="fp"><div class="fp-top"><span class="who" style="--c:${p.c}">${p.r}</span><span class="pk">${esc(pname)}</span></div>` + (fl
     ? `<h2>${esc(fl.t)}</h2><p>${esc(fl.s)}</p><div class="chart">${fl.svg}</div>`
     : `<h2>${esc(fname(p.f))}</h2><p>New feature added in the package builder.</p><div class="empty">No flow chart yet for this feature.</div>`) + notesHTML(id) + '</section>';
+  closeCm(); wireChart(id);
 }
+let CM = null;
+const when = at => new Date(at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const cmts = id => (NOTES[id] && NOTES[id].c) || [];
+const svgEl = () => document.querySelector('#chart .chart svg');
+const nodes = () => { const v = svgEl(); return v ? [...v.querySelectorAll('g.node')] : []; };
+const nodeLabel = g => [...g.querySelectorAll('tspan')].map(t => t.textContent).join(' ').replace(/\s+/g, ' ').trim();
+function wireChart(id) {
+  nodes().forEach((g, n) => {
+    g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', 'Comment on ' + nodeLabel(g));
+    g.onclick = e => { e.stopPropagation(); openCm(id, n); };
+    g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCm(id, n); } };
+  });
+  badges(id);
+}
+function badges(id) {
+  const v = svgEl(); if (!v) return; v.querySelectorAll('.cm-b').forEach(b => b.remove());
+  const by = {}; cmts(id).forEach(c => { if (!c.done) by[c.n] = (by[c.n] || 0) + 1; });
+  const NS = 'http://www.w3.org/2000/svg';
+  nodes().forEach((g, n) => {
+    g.classList.toggle('has-cm', !!by[n]); if (!by[n]) return;
+    const sh = g.querySelector('rect,polygon'), b = sh.getBBox(), dia = sh.tagName === 'polygon';
+    const x = dia ? b.x + b.width * .78 : b.x + b.width - 2, y = dia ? b.y + b.height * .2 : b.y + 2;
+    const bg = document.createElementNS(NS, 'g'); bg.setAttribute('class', 'cm-b');
+    bg.innerHTML = `<circle cx="${x}" cy="${y}" r="11" fill="#F2B84B" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#13241D">${by[n]}</text>`;
+    g.appendChild(bg);
+  });
+}
+function cmListHTML(id) {
+  const list = cmts(id);
+  if (!list.length) return '<div class="cm-hint">Click any shape in the chart to add a comment on that step.</div>';
+  const open = list.filter(c => !c.done).length;
+  return `<h4>Comments on shapes <span class="tag">${open} open${list.length - open ? ' · ' + (list.length - open) + ' resolved' : ''}</span></h4>` +
+    list.slice().sort((a, b) => a.done - b.done || a.n - b.n || (a.at < b.at ? -1 : 1)).map(c => `<div class="cm-row ${c.done ? 'done' : ''}" onclick="event.stopPropagation();openCm('${id}',${c.n})"><span class="n">${c.done ? '✓' : c.n + 1}</span><div class="tx"><b>${esc(c.l)}</b><span>${esc(c.t)}</span></div><time>${when(c.at)}</time></div>`).join('');
+}
+function cmRefreshList(id) { const el = document.getElementById('cm-list'); if (el) el.innerHTML = cmListHTML(id); }
+function openCm(id, n) {
+  if (VIEW.id !== id) return;
+  const g = nodes()[n]; if (!g) return;
+  closeCm(); CM = { id, n, l: nodeLabel(g) }; g.classList.add('sel');
+  const pop = document.createElement('div'); pop.className = 'cm-pop'; pop.id = 'cm-pop';
+  pop.onclick = e => e.stopPropagation();
+  document.body.appendChild(pop); drawPop();
+  const r = g.getBoundingClientRect(), W = 320;
+  let left = r.right + 12, top = r.top;
+  if (left + W > innerWidth - 8) { left = Math.max(8, Math.min(r.left, innerWidth - W - 8)); top = r.bottom + 10; }
+  pop.style.left = (left + scrollX) + 'px'; pop.style.top = (top + scrollY) + 'px';
+  const pr = pop.getBoundingClientRect(); if (pr.bottom > innerHeight) window.scrollBy({ top: pr.bottom - innerHeight + 16, behavior: 'smooth' });
+  document.getElementById('cm-t').focus({ preventScroll: true });
+}
+function drawPop() {
+  const pop = document.getElementById('cm-pop'); if (!pop || !CM) return;
+  const list = cmts(CM.id).filter(c => c.n === CM.n);
+  pop.innerHTML = `<div class="cm-hd"><b><small>Step ${CM.n + 1}</small>${esc(CM.l)}</b><button class="cm-x" onclick="closeCm()" aria-label="Close">×</button></div>
+    ${list.length ? `<div class="cm-th">${list.map(c => `<div class="cm-i ${c.done ? 'done' : ''}"><div class="cm-m">${when(c.at)}${c.done ? ' · Resolved' : ''}<span class="sp"></span><button onclick="cmResolve(${c.k})">${c.done ? 'Reopen' : 'Resolve'}</button><button onclick="cmDel(${c.k})">Delete</button></div><p>${esc(c.t)}</p></div>`).join('')}</div>` : ''}
+    <textarea id="cm-t" placeholder="${list.length ? 'Add another comment…' : 'Add a comment on this step…'}" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();cmAdd()}else if(event.key==='Escape')closeCm()"></textarea>
+    <div class="cm-act"><button class="btn ghost" onclick="closeCm()">Cancel</button><button class="btn" onclick="cmAdd()">Comment</button></div>`;
+}
+function closeCm() { const p = document.getElementById('cm-pop'); if (p) p.remove(); document.querySelectorAll('.chart g.node.sel').forEach(g => g.classList.remove('sel')); CM = null; }
+function cmSave(c, msg) { const id = CM.id; setNote(id, { c }); badges(id); cmRefreshList(id); drawPop(); if (msg) toast(msg); }
+function cmAdd() { const t = document.getElementById('cm-t').value.trim(); if (!t) { document.getElementById('cm-t').focus(); return; } cmSave(cmts(CM.id).concat({ k: Date.now(), n: CM.n, l: CM.l, t, at: new Date().toISOString() }), 'Comment added'); document.getElementById('cm-t').focus(); }
+function cmResolve(k) { cmSave(cmts(CM.id).map(c => c.k === k ? Object.assign({}, c, { done: !c.done, at: new Date().toISOString() }) : c), 'Comment updated'); }
+function cmDel(k) { if (!confirm('Delete this comment?')) return; cmSave(cmts(CM.id).filter(c => c.k !== k), 'Comment deleted'); }
+document.addEventListener('click', e => { if (CM && !e.target.closest('#cm-pop')) closeCm(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && CM) closeCm(); });
 function pick(i) { VIEW.p = i; render(); window.scrollTo(0, 0); }
 function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); }
-window.addEventListener('storage', e => { if (e.key === NKEY) { try { NOTES = JSON.parse(e.newValue) || {}; } catch (x) { NOTES = {}; } notesBtn(); if (document.activeElement && document.activeElement.id === 'nt') return; render(true); return; } if (e.key !== KEY) return; const was = VIEW.id && find(VIEW.id); load(); const now = VIEW.id && find(VIEW.id); if (was && now && was.i !== now.i && now.i < nP() + 1) { VIEW.p = now.i; toast(`${fname(now.f)} moved to ${now.i === nP() ? 'Not included' : S.pkgs[now.i]}`); } else toast('Packages updated'); render(true); });
+window.addEventListener('storage', e => { if (e.key === NKEY) { try { NOTES = JSON.parse(e.newValue) || {}; } catch (x) { NOTES = {}; } notesBtn(); if (document.activeElement && (document.activeElement.id === 'nt' || document.activeElement.id === 'cm-t')) { if (CM) { badges(CM.id); cmRefreshList(CM.id); } return; } render(true); return; } if (e.key !== KEY) return; const was = VIEW.id && find(VIEW.id); load(); const now = VIEW.id && find(VIEW.id); if (was && now && was.i !== now.i && now.i < nP() + 1) { VIEW.p = now.i; toast(`${fname(now.f)} moved to ${now.i === nP() ? 'Not included' : S.pkgs[now.i]}`); } else toast('Packages updated'); render(true); });
 load(); render(); notesBtn();
 </script>
 </body>
